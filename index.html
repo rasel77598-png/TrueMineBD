@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoMiner Ultimate Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; background-color: #f9fafb; user-select: none; }
+        .page { display: none; }
+        .active-page { display: block; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-active { color: #059669 !important; border-top: 3px solid #059669; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+        .tap-effect { position: absolute; color: #10b981; font-weight: bold; pointer-events: none; animation: fly 0.8s forwards; }
+        @keyframes fly { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-120px); } }
+    </style>
+</head>
+<body class="flex justify-center items-center min-h-screen">
+
+    <div class="w-full max-w-md bg-white min-h-screen shadow-2xl relative flex flex-col overflow-hidden border-x border-gray-100">
+        
+        <!-- HEADER -->
+        <header class="p-6 bg-emerald-600 text-white rounded-b-[40px] shadow-lg sticky top-0 z-40">
+            <div class="flex justify-between items-center mb-4">
+                <div onclick="enterAdmin()" class="cursor-pointer opacity-50"><i class="fas fa-shield-alt text-xl"></i></div>
+                <h1 id="headerTitle" class="text-xl font-bold tracking-wide">CryptoMiner</h1>
+                <div class="bg-emerald-500/50 px-3 py-1 rounded-full text-[10px] font-mono">UID: <span id="uid"></span></div>
+            </div>
+            <div class="text-center py-2">
+                <p class="text-emerald-100 text-xs uppercase font-semibold">Mined Balance</p>
+                <h2 id="balance" class="text-4xl font-black">0.00</h2>
+                <div class="mt-2 inline-flex items-center bg-white/20 px-4 py-1 rounded-full">
+                    <i class="fas fa-bolt text-yellow-300 mr-2"></i>
+                    <span class="text-xs font-bold">Power: <span id="power">1.0</span>/Tap</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 p-5 overflow-y-auto pb-24">
+
+            <!-- 1. HOME PAGE -->
+            <section id="home" class="page active-page text-center">
+                <div class="flex flex-col items-center py-6">
+                    <div id="tapBtn" class="w-52 h-52 bg-gradient-to-tr from-emerald-500 to-emerald-400 rounded-full flex items-center justify-center shadow-2xl border-8 border-white cursor-pointer active:scale-90 transition-transform relative">
+                        <i class="fas fa-hammer text-7xl text-white"></i>
+                    </div>
+                    <p class="mt-8 text-gray-400 text-sm">ট্যাপ করে মাইনিং শুরু করুন</p>
+                    <div class="w-full mt-10">
+                        <button onclick="openModal('withdrawModal')" class="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold shadow-xl flex items-center justify-center gap-2">
+                            <i class="fas fa-wallet"></i> WITHDRAW (উত্তোলন)
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. SHOP PAGE -->
+            <section id="shop" class="page">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-bold">Mining Store</h3>
+                    <button onclick="openModal('depositModal')" class="bg-orange-500 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-lg">
+                        <i class="fas fa-plus-circle mr-1"></i> DEPOSIT
+                    </button>
+                </div>
+                <div class="space-y-4" id="shopList"></div>
+            </section>
+
+            <!-- 3. RANK PAGE -->
+            <section id="rank" class="page">
+                <h3 class="text-lg font-bold mb-4">Leaderboard</h3>
+                <div id="rankList" class="bg-gray-50 rounded-3xl overflow-hidden"></div>
+            </section>
+
+            <!-- 4. TEAM PAGE -->
+            <section id="team" class="page">
+                <div class="bg-emerald-50 p-6 rounded-3xl border-2 border-dashed border-emerald-200 text-center">
+                    <h3 class="font-bold text-emerald-800">Referral Code</h3>
+                    <div class="flex items-center justify-center gap-3 mt-4">
+                        <span id="refCode" class="text-2xl font-black text-emerald-600 tracking-widest"></span>
+                        <button onclick="copyRef()" class="p-2 text-emerald-600"><i class="fas fa-copy text-xl"></i></button>
+                    </div>
+                    <p class="text-[10px] text-gray-500 mt-2">প্রতি রেফারেল বোনাস ১০০ পয়েন্ট</p>
+                </div>
+            </section>
+
+            <!-- 5. TASKS PAGE -->
+            <section id="tasks" class="page">
+                <h3 class="text-lg font-bold mb-4">Available Tasks</h3>
+                <div id="taskList" class="space-y-3"></div>
+            </section>
+
+            <!-- 6. ADMIN PANEL -->
+            <section id="admin" class="page">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-bold text-red-600">Admin Control</h3>
+                    <button onclick="showPage('home')" class="text-gray-400 font-bold text-xs">EXIT</button>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="bg-gray-100 p-4 rounded-2xl">
+                        <h4 class="text-xs font-bold text-gray-500 mb-3 uppercase">Manage Users</h4>
+                        <input type="number" id="admSetBal" placeholder="Set New Balance" class="w-full p-3 rounded-xl mb-2 text-sm outline-none">
+                        <input type="number" id="admSetPow" placeholder="Set New Power" class="w-full p-3 rounded-xl mb-3 text-sm outline-none">
+                        <button onclick="adminUpdateUser()" class="w-full bg-black text-white py-3 rounded-xl font-bold text-xs">UPDATE DATA</button>
+                    </div>
+
+                    <div class="bg-gray-100 p-4 rounded-2xl">
+                        <h4 class="text-xs font-bold text-gray-500 mb-3 uppercase">Create New Task</h4>
+                        <input type="text" id="admTaskName" placeholder="Task Name (e.g. Subscribe)" class="w-full p-3 rounded-xl mb-2 text-sm outline-none">
+                        <input type="number" id="admTaskReward" placeholder="Reward Points" class="w-full p-3 rounded-xl mb-3 text-sm outline-none">
+                        <button onclick="adminAddTask()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold text-xs">ADD TASK</button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="switchAdminTab('deposits')" class="bg-orange-600 text-white p-3 rounded-xl text-[10px] font-bold">DEPOSIT REQUESTS</button>
+                        <button onclick="switchAdminTab('withdraws')" class="bg-purple-600 text-white p-3 rounded-xl text-[10px] font-bold">WITHDRAW REQUESTS</button>
+                    </div>
+                    <div id="adminTabContent" class="space-y-3"></div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- BOTTOM NAV -->
+        <nav class="fixed bottom-0 w-full max-w-md bg-white border-t flex justify-around py-3 z-50">
+            <button onclick="showPage('home')" id="nav-home" class="nav-btn flex flex-col items-center flex-1 text-gray-400 nav-active"><i class="fas fa-home"></i><span class="text-[10px] font-bold">Home</span></button>
+            <button onclick="showPage('shop')" id="nav-shop" class="nav-btn flex flex-col items-center flex-1 text-gray-400"><i class="fas fa-store"></i><span class="text-[10px] font-bold">Shop</span></button>
+            <button onclick="showPage('rank')" id="nav-rank" class="nav-btn flex flex-col items-center flex-1 text-gray-400"><i class="fas fa-trophy"></i><span class="text-[10px] font-bold">Rank</span></button>
+            <button onclick="showPage('team')" id="nav-team" class="nav-btn flex flex-col items-center flex-1 text-gray-400"><i class="fas fa-users"></i><span class="text-[10px] font-bold">Team</span></button>
+            <button onclick="showPage('tasks')" id="nav-tasks" class="nav-btn flex flex-col items-center flex-1 text-gray-400"><i class="fas fa-tasks"></i><span class="text-[10px] font-bold">Tasks</span></button>
+        </nav>
+
+        <!-- MODALS -->
+        <!-- Withdraw -->
+        <div id="withdrawModal" class="modal">
+            <div class="bg-white w-full rounded-3xl p-6 shadow-2xl">
+                <h3 class="font-bold text-lg mb-4">Cash Out</h3>
+                <select id="wMethod" class="w-full p-4 bg-gray-100 rounded-2xl mb-3 outline-none text-sm font-semibold">
+                    <option value="bKash">bKash (বিকাশ)</option>
+                    <option value="Nagad">Nagad (নগদ)</option>
+                    <option value="USDT">Crypto (USDT)</option>
+                </select>
+                <input type="text" id="wNumber" placeholder="Account Number / Wallet Address" class="w-full p-4 bg-gray-100 rounded-2xl mb-3 outline-none text-sm">
+                <input type="number" id="wAmount" placeholder="Amount" class="w-full p-4 bg-gray-100 rounded-2xl mb-4 outline-none text-sm">
+                <button onclick="submitWithdraw()" class="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold mb-2">Submit Request</button>
+                <button onclick="closeModal('withdrawModal')" class="w-full text-gray-400 text-xs font-bold">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Deposit -->
+        <div id="depositModal" class="modal">
+            <div class="bg-white w-full rounded-3xl p-6 shadow-2xl">
+                <h3 class="font-bold text-lg mb-2">Add Funds</h3>
+                <p class="text-[10px] text-gray-500 mb-4 font-bold">বিকাশ/নগদ (পার্সোনাল): 01XXXXXXXXX</p>
+                <select id="dMethod" class="w-full p-4 bg-gray-100 rounded-2xl mb-3 outline-none text-sm font-semibold">
+                    <option value="bKash">bKash</option>
+                    <option value="Nagad">Nagad</option>
+                </select>
+                <input type="number" id="dAmount" placeholder="Amount" class="w-full p-4 bg-gray-100 rounded-2xl mb-3 outline-none text-sm">
+                <input type="text" id="dTrx" placeholder="Transaction ID (TrxID)" class="w-full p-4 bg-gray-100 rounded-2xl mb-4 outline-none text-sm">
+                <button onclick="submitDeposit()" class="w-full bg-orange-500 text-white py-4 rounded-2xl font-bold mb-2">Confirm Deposit</button>
+                <button onclick="closeModal('depositModal')" class="w-full text-gray-400 text-xs font-bold">Cancel</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. STATE & STORAGE ---
+        let state = {
+            balance: 0.0,
+            power: 1.0,
+            uid: Math.floor(100000 + Math.random() * 800000),
+            ref: 'MINER' + Math.floor(100 + Math.random() * 800),
+            tasks: [
+                { id: 1, name: 'Join Telegram', reward: 50, done: false }
+            ],
+            shop: [
+                { id: 1, name: 'Basic GPU', cost: 100, p: 1.5 },
+                { id: 2, name: 'Expert ASIC', cost: 1000, p: 12.0 }
+            ],
+            deposits: [],
+            withdraws: []
+        };
+
+        if(localStorage.getItem('miner_pro_data')) state = JSON.parse(localStorage.getItem('miner_pro_data'));
+
+        function save() {
+            localStorage.setItem('miner_pro_data', JSON.stringify(state));
+            renderAll();
+        }
+
+        // --- 2. CORE LOGIC ---
+        document.getElementById('tapBtn').addEventListener('click', function(e) {
+            state.balance += state.power;
+            save();
+            createTapAnim(e);
+        });
+
+        function createTapAnim(e) {
+            const span = document.createElement('span');
+            span.className = 'tap-effect';
+            span.innerText = '+' + state.power.toFixed(1);
+            span.style.left = e.clientX + 'px';
+            span.style.top = e.clientY + 'px';
+            document.body.appendChild(span);
+            setTimeout(() => span.remove(), 800);
+        }
+
+        // --- 3. UI RENDERING ---
+        function renderAll() {
+            document.getElementById('balance').innerText = state.balance.toFixed(2);
+            document.getElementById('power').innerText = state.power.toFixed(1);
+            document.getElementById('uid').innerText = state.uid;
+            document.getElementById('refCode').innerText = state.ref;
+
+            renderShop();
+            renderTasks();
+            renderRank();
+        }
+
+        function renderShop() {
+            const list = document.getElementById('shopList');
+            list.innerHTML = '';
+            state.shop.forEach(item => {
+                list.innerHTML += `
+                    <div class="bg-white p-4 rounded-2xl border flex justify-between items-center shadow-sm">
+                        <div><p class="font-bold text-sm">${item.name}</p><p class="text-[10px] text-emerald-600">+${item.p} Power</p></div>
+                        <button onclick="buyUpgrade(${item.id})" class="bg-black text-white px-4 py-2 rounded-xl text-xs font-bold">Cost: ${item.cost}</button>
+                    </div>`;
+            });
+        }
+
+        function renderTasks() {
+            const list = document.getElementById('taskList');
+            list.innerHTML = '';
+            state.tasks.forEach(t => {
+                list.innerHTML += `
+                    <div class="bg-white p-4 rounded-2xl border flex justify-between items-center ${t.done ? 'opacity-50' : ''}">
+                        <div><p class="text-sm font-bold">${t.name}</p><p class="text-xs text-emerald-600 font-bold">+${t.reward} Points</p></div>
+                        <button onclick="doTask(${t.id})" ${t.done ? 'disabled' : ''} class="px-5 py-2 rounded-xl text-[10px] font-bold ${t.done ? 'bg-gray-200 text-gray-400' : 'bg-emerald-600 text-white'}">
+                            ${t.done ? 'DONE' : 'CLAIM'}
+                        </button>
+                    </div>`;
+            });
+        }
+
+        function renderRank() {
+            const list = document.getElementById('rankList');
+            const data = [
+                { n: 'Sakib_88', b: 5200 }, { n: 'Admin_Pro', b: 4100 }, { n: 'You', b: state.balance }
+            ].sort((a,b) => b.b - a.b);
+            list.innerHTML = '';
+            data.forEach((u, i) => {
+                list.innerHTML += `
+                    <div class="flex items-center p-4 ${u.n === 'You' ? 'bg-emerald-50' : 'bg-white border-b'}">
+                        <span class="w-8 font-bold text-gray-400">#${i+1}</span>
+                        <span class="flex-1 font-bold text-sm">${u.n}</span>
+                        <span class="font-bold text-emerald-600">${u.b.toFixed(0)}</span>
+                    </div>`;
+            });
+        }
+
+        // --- 4. ACTIONS ---
+        function buyUpgrade(id) {
+            const item = state.shop.find(i => i.id === id);
+            if(state.balance >= item.cost) {
+                state.balance -= item.cost;
+                state.power += item.p;
+                save();
+                alert("Upgrade Purchased!");
+            } else alert("Insufficient Balance!");
+        }
+
+        function doTask(id) {
+            const t = state.tasks.find(i => i.id === id);
+            if(!t.done) {
+                t.done = true;
+                state.balance += t.reward;
+                save();
+                alert("Task Reward Claimed!");
+            }
+        }
+
+        function submitWithdraw() {
+            const amt = parseFloat(document.getElementById('wAmount').value);
+            if(amt > state.balance || amt <= 0) return alert("Invalid Balance!");
+            state.withdraws.push({
+                id: Date.now(), amt, method: document.getElementById('wMethod').value, 
+                num: document.getElementById('wNumber').value, status: 'Pending'
+            });
+            state.balance -= amt;
+            save(); closeModal('withdrawModal');
+            alert("Withdraw request submitted!");
+        }
+
+        function submitDeposit() {
+            const amt = parseFloat(document.getElementById('dAmount').value);
+            const trx = document.getElementById('dTrx').value;
+            if(!amt || !trx) return alert("Fill all info!");
+            state.deposits.push({
+                id: Date.now(), amt, method: document.getElementById('dMethod').value,
+                trx: trx, status: 'Pending'
+            });
+            save(); closeModal('depositModal');
+            alert("Deposit Request Sent to Admin!");
+        }
+
+        // --- 5. ADMIN LOGIC ---
+        function enterAdmin() {
+            if(prompt("Admin Password:") === "admin123") showPage('admin');
+        }
+
+        function switchAdminTab(tab) {
+            const cont = document.getElementById('adminTabContent');
+            cont.innerHTML = '';
+            if(tab === 'deposits') {
+                state.deposits.forEach(d => {
+                    if(d.status === 'Pending') {
+                        cont.innerHTML += `<div class="bg-orange-50 p-4 rounded-xl border border-orange-200 text-xs">
+                            <p><b>Method:</b> ${d.method} | <b>Amt:</b> ${d.amt}</p>
+                            <p><b>TRX:</b> ${d.trx}</p>
+                            <div class="flex gap-2 mt-2">
+                                <button onclick="admManageDep(${d.id}, 'A')" class="bg-green-600 text-white px-3 py-1 rounded">Approve</button>
+                                <button onclick="admManageDep(${d.id}, 'R')" class="bg-red-600 text-white px-3 py-1 rounded">Reject</button>
+                            </div>
+                        </div>`;
+                    }
+                });
+            } else if(tab === 'withdraws') {
+                state.withdraws.forEach(w => {
+                    if(w.status === 'Pending') {
+                        cont.innerHTML += `<div class="bg-purple-50 p-4 rounded-xl border border-purple-200 text-xs">
+                            <p><b>Method:</b> ${w.method} | <b>Amt:</b> ${w.amt}</p>
+                            <p><b>Target:</b> ${w.num}</p>
+                            <div class="flex gap-2 mt-2">
+                                <button onclick="admManageWit(${w.id}, 'A')" class="bg-green-600 text-white px-3 py-1 rounded">Approve</button>
+                                <button onclick="admManageWit(${w.id}, 'R')" class="bg-red-600 text-white px-3 py-1 rounded">Reject</button>
+                            </div>
+                        </div>`;
+                    }
+                });
+            }
+        }
+
+        function adminUpdateUser() {
+            const b = document.getElementById('admSetBal').value;
+            const p = document.getElementById('admSetPow').value;
+            if(b) state.balance = parseFloat(b);
+            if(p) state.power = parseFloat(p);
+            save(); alert("User Data Updated!");
+        }
+
+        function adminAddTask() {
+            const name = document.getElementById('admTaskName').value;
+            const rwd = document.getElementById('admTaskReward').value;
+            if(!name || !rwd) return;
+            state.tasks.push({ id: Date.now(), name: name, reward: parseFloat(rwd), done: false });
+            save(); alert("New Task Added Successfully!");
+            document.getElementById('admTaskName').value = '';
+            document.getElementById('admTaskReward').value = '';
+        }
+
+        function admManageDep(id, act) {
+            const d = state.deposits.find(i => i.id === id);
+            if(act === 'A') state.balance += d.amt;
+            d.status = act; save(); switchAdminTab('deposits');
+        }
+
+        function admManageWit(id, act) {
+            const w = state.withdraws.find(i => i.id === id);
+            if(act === 'R') state.balance += w.amt; // Refund
+            w.status = act; save(); switchAdminTab('withdraws');
+        }
+
+        // --- NAV & MODALS ---
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+            document.getElementById(id).classList.add('active-page');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('nav-active'));
+            if(id !== 'admin') document.getElementById('nav-'+id).classList.add('nav-active');
+            document.getElementById('headerTitle').innerText = id.toUpperCase();
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        renderAll();
+    </script>
+</body>
+</html>
